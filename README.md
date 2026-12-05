@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# Погода
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Учебный проект: поиск города, текущая погода и прогноз на 7 дней.
+Данные берутся из бесплатного API [Open-Meteo](https://open-meteo.com/), ключ не нужен.
 
-Currently, two official plugins are available:
+> Проект в разработке. Готовые пункты отмечены в плане ниже.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что будет уметь
 
-## React Compiler
+- Поиск города с подсказками: печатаешь «твер» — видишь «Тверь, Тверская Область, Россия».
+- Карточка «сейчас»: температура, ветер, значок погоды.
+- Прогноз на 7 дней: день недели, максимум и минимум, значок.
+- Отдельные экраны для загрузки, ошибки (с кнопкой «Повторить») и «Город не найден».
+- Последний выбранный город запоминается: после перезагрузки погода видна сразу, без поиска.
+- Нормально выглядит на телефоне (от 375 px).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Стек
 
-## Expanding the ESLint configuration
+- React 19
+- TypeScript (строгий режим, без `any`)
+- Vite
+- Open-Meteo: [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) и [Forecast API](https://open-meteo.com/en/docs)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Как запустить
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Нужен Node.js 20.19 или 22.12 и новее.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/ziqara/weather-pet.git
+cd weather-pet
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Откроется адрес вида `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Другие команды:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Команда | Что делает |
+| --- | --- |
+| `npm run build` | проверяет типы и собирает сайт в папку `dist` |
+| `npm run preview` | открывает собранный сайт локально |
+| `npm run lint` | проверяет код через ESLint |
+
+## Как устроено
+
+Погоду по названию города API не отдаёт, поэтому запросов два:
 
 ```
+название города → Geocoding API → координаты → Forecast API → погода
+```
+
+## План
+
+- [x] 1. Проект на Vite + React + TypeScript, репозиторий на GitHub
+- [ ] 2. Типы ответа API и функции запросов `searchCity` и `getForecast`
+- [ ] 3. Поиск города с задержкой 400 мс и выпадающий список
+- [ ] 4. «Город не найден» отдельно от ошибки сети
+- [ ] 5. Карточка текущей погоды
+- [ ] 6. Прогноз на 7 дней
+- [ ] 7. Последний город в `localStorage`
+- [ ] 8. Адаптив, скриншот, сайт по ссылке
