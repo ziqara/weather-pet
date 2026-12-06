@@ -5,6 +5,7 @@ import { searchCity } from "./api/openMeteo";
 function App() {
   const [query, setQuery] = useState<string>("");
   const [cities, setCities] = useState<CityOption[]>([]);
+  const [selected, setSelected] = useState<CityOption | null>(null);
 
   useEffect(() => {
     if (query.trim().length < 2) return;
@@ -25,9 +26,18 @@ function App() {
       />
       <ul>
         {cities.map((city) => (
-          <li key={city.id}>{city.label}</li>
+          <li
+            key={city.id}
+            onClick={() => {
+              setSelected(city);
+              setCities([]);
+            }}
+          >
+            {city.label}
+          </li>
         ))}
       </ul>
+      {selected && <p>Выбран: {selected.label}</p>}
     </main>
   );
 }
