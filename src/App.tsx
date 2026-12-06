@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
+import type { CityOption } from "./utils/cities";
+import { searchCity } from "./api/openMeteo";
 
 function App() {
   const [query, setQuery] = useState<string>("");
+  const [cities, setCities] = useState<CityOption[]>([]);
 
   useEffect(() => {
     if (query.trim().length < 2) return;
     const id = setTimeout(() => {
-      console.log("ищу:", query);
+      searchCity(query).then((data) => setCities(data));
     }, 400);
     return () => clearTimeout(id);
   }, [query]);
@@ -20,7 +23,11 @@ function App() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <p>Ищем: {query}</p>
+      <ul>
+        {cities.map((city) => (
+          <li key={city.id}>{city.label}</li>
+        ))}
+      </ul>
     </main>
   );
 }
