@@ -24,19 +24,25 @@ function App() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <ul>
-        {cities.map((city) => (
-          <li
-            key={city.id}
-            onClick={() => {
-              setSelected(city);
-              setCities([]);
-            }}
-          >
-            {city.label}
-          </li>
-        ))}
-      </ul>
+
+      {query.trim().length >= 2 && (
+        <ul>
+          {cities.map((city) => (
+            <li key={city.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelected(city);
+                  setCities([]);
+                }}
+              >
+                {city.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {selected && <p>Выбран: {selected.label}</p>}
     </main>
   );
