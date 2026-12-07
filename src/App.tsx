@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
 import { searchCity } from "./api/openMeteo";
+import { formatTemp, weatherInfo } from "./utils/weather";
 
 type SearchStatus = "idle" | "loading" | "done" | "error";
 
