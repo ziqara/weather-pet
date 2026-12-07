@@ -24,7 +24,6 @@ function App() {
 
   return (
     <main>
-      <p>{status}</p>
       <h1>Погода</h1>
       <input
         type="text"
@@ -32,6 +31,11 @@ function App() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+
+      {status === "loading" && <p>Ищем…</p>}
+      {status === "error" && <p>Не удалось загрузить</p>}
+      {status === "done" && cities.length === 0 && <p>Город не найден</p>}
+
       {query.trim().length >= 2 && (
         <ul>
           {cities.map((city) => (
@@ -41,6 +45,7 @@ function App() {
                 onClick={() => {
                   setSelected(city);
                   setCities([]);
+                  setStatus("idle");
                 }}
               >
                 {city.label}
