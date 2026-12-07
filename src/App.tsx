@@ -47,35 +47,41 @@ function App() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      {status === "loading" && <p>Ищем…</p>}
-      {status === "error" && (
-        <>
-          <p>Не удалось загрузить</p>
-          <button type="button" onClick={() => setAttempt((prev) => prev + 1)}>
-            Повторить
-          </button>
-        </>
-      )}
-      {status === "done" && cities.length === 0 && <p>Город не найден</p>}
-
       {query.trim().length >= 2 && (
-        <ul>
-          {cities.map((city) => (
-            <li key={city.id}>
+        <>
+          {status === "loading" && <p>Ищем…</p>}
+          {status === "error" && (
+            <>
+              <p>Не удалось загрузить</p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelected(city);
-                  setCities([]);
-                  setStatus("idle");
-                }}
+                onClick={() => setAttempt((prev) => prev + 1)}
               >
-                {city.label}
+                Повторить
               </button>
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+          {status === "done" && cities.length === 0 && <p>Город не найден</p>}
+
+          <ul>
+            {cities.map((city) => (
+              <li key={city.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(city);
+                    setCities([]);
+                    setStatus("idle");
+                  }}
+                >
+                  {city.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
+
       {selected && <p>Выбран: {selected.label}</p>}
     </main>
   );
