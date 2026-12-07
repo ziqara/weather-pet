@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
-import { searchCity } from "./api/openMeteo";
+import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
+import { formatTemp, weatherInfo } from "./utils/weather";
 
-type SearchStatus = "idle" | "loading" | "done" | "error";
+type LoadStatus = "idle" | "loading" | "done" | "error";
 
 function App() {
   const [query, setQuery] = useState<string>("");
   const [cities, setCities] = useState<CityOption[]>([]);
   const [selected, setSelected] = useState<CityOption | null>(null);
-  const [status, setStatus] = useState<SearchStatus>("idle");
+  const [status, setStatus] = useState<LoadStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
+  const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [forecastStatus, setForecastStatus] = useState<LoadStatus>("idle");
 
   useEffect(() => {
     let ignore = false;
@@ -36,6 +39,26 @@ function App() {
       clearTimeout(id);
     };
   }, [query, attempt]);
+
+  useEffect(() => {
+    let ignore = false;
+    if (!selected) return;
+    getForecast(selected.lat, selected.lon)
+      .then((data) => {
+        if (ignore) return;
+        setForecastStatus("done");
+        setForecast(data);
+      })
+      .catch(() => {
+        if (ignore) return;
+        setForecastStatus("error");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [selected]);
+
+  const info = forecast ? weatherInfo(forecast.current.weather_code) : null;
 
   return (
     <main>
@@ -72,6 +95,7 @@ function App() {
                     setSelected(city);
                     setCities([]);
                     setStatus("idle");
+                    setForecastStatus("loading");
                   }}
                 >
                   {city.label}
@@ -83,6 +107,17 @@ function App() {
       )}
 
       {selected && <p>Выбран: {selected.label}</p>}
+      {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
+      {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
+      {forecastStatus === "done" && forecast && (
+        <section>
+          <p>
+            {info?.icon} {info?.text}
+          </p>
+          <p>{formatTemp(forecast.current.temperature_2m)}</p>
+          <p>Ветер: {forecast.current.wind_speed_10m} км/ч</p>
+        </section>
+      )}
     </main>
   );
 }
