@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
 import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
 import { CurrentCard } from "./components/CurrentCard";
+import { toDays } from "./utils/days";
+import { DaysList } from "./components/DaysList";
 
 type LoadStatus = "idle" | "loading" | "done" | "error";
 
@@ -108,7 +110,10 @@ function App() {
       {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
       {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
       {forecastStatus === "done" && forecast && (
-        <CurrentCard forecast={forecast} />
+        <>
+          <CurrentCard forecast={forecast} />
+          <DaysList days={toDays(forecast.daily)} />
+        </>
       )}
     </main>
   );
