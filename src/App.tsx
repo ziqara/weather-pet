@@ -7,6 +7,7 @@ import { DaysList } from "./components/DaysList";
 import { parseSavedCity, SAVED_CITY_KEY } from "./utils/storage";
 import type { LoadStatus } from "./utils/status";
 import { SearchBox } from "./components/SearchBox";
+import { SelectedCity } from "./components/SelectedCity";
 
 function App() {
   const [selected, setSelected] = useState<CityOption | null>(() =>
@@ -21,6 +22,12 @@ function App() {
     setSelected(city);
     setForecastStatus("loading");
     localStorage.setItem(SAVED_CITY_KEY, JSON.stringify(city));
+  }
+
+  function handleDelete() {
+    setSelected(null);
+    setForecastStatus("idle");
+    localStorage.removeItem(SAVED_CITY_KEY);
   }
 
   useEffect(() => {
@@ -46,7 +53,7 @@ function App() {
       <h1>Погода</h1>
       <SearchBox onSelect={handleSelect} />
 
-      {selected && <p>Выбран: {selected.label}</p>}
+      {selected && <SelectedCity selected={selected} onClear={handleDelete} />}
       {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
       {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
       {forecastStatus === "done" && forecast && (
