@@ -9,6 +9,7 @@ function App() {
   const [cities, setCities] = useState<CityOption[]>([]);
   const [selected, setSelected] = useState<CityOption | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
     if (query.trim().length < 2) return;
@@ -17,10 +18,13 @@ function App() {
       searchCity(query)
         .then((data) => setCities(data))
         .then(() => setStatus("done"))
-        .catch(() => setStatus("error"));
+        .catch(() => {
+          setStatus("error");
+          setCities([]);
+        });
     }, 400);
     return () => clearTimeout(id);
-  }, [query]);
+  }, [query, attempt]);
 
   return (
     <main>
@@ -33,7 +37,14 @@ function App() {
       />
 
       {status === "loading" && <p>Ищем…</p>}
-      {status === "error" && <p>Не удалось загрузить</p>}
+      {status === "error" && (
+        <>
+          <p>Не удалось загрузить</p>
+          <button type="button" onClick={() => setAttempt((prev) => prev + 1)}>
+            Повторить
+          </button>
+        </>
+      )}
       {status === "done" && cities.length === 0 && <p>Город не найден</p>}
 
       {query.trim().length >= 2 && (
