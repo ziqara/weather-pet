@@ -12,6 +12,7 @@ function App() {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [forecastStatus, setForecastStatus] = useState<SearchStatus>("idle");
 
   useEffect(() => {
     let ignore = false;
@@ -42,10 +43,16 @@ function App() {
   useEffect(() => {
     let ignore = false;
     if (!selected) return;
-    getForecast(selected.lat, selected.lon).then((data) => {
-      if (ignore) return;
-      setForecast(data);
-    });
+    getForecast(selected.lat, selected.lon)
+      .then((data) => {
+        if (ignore) return;
+        setForecastStatus("done");
+        setForecast(data);
+      })
+      .catch(() => {
+        if (ignore) return;
+        setForecastStatus("error");
+      });
     return () => {
       ignore = true;
     };
@@ -88,6 +95,7 @@ function App() {
                     setSelected(city);
                     setCities([]);
                     setStatus("idle");
+                    setForecastStatus("loading");
                   }}
                 >
                   {city.label}
@@ -99,7 +107,9 @@ function App() {
       )}
 
       {selected && <p>Выбран: {selected.label}</p>}
-      {forecast && (
+      {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
+      {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
+      {forecastStatus === "done" && forecast && (
         <section>
           <p>
             {info?.icon} {info?.text}
