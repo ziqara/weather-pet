@@ -4,13 +4,16 @@ import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
 import { CurrentCard } from "./components/CurrentCard";
 import { toDays } from "./utils/days";
 import { DaysList } from "./components/DaysList";
+import { parseSavedCity, SAVED_CITY_KEY } from "./utils/storage";
 
 type LoadStatus = "idle" | "loading" | "done" | "error";
 
 function App() {
   const [query, setQuery] = useState<string>("");
   const [cities, setCities] = useState<CityOption[]>([]);
-  const [selected, setSelected] = useState<CityOption | null>(null);
+  const [selected, setSelected] = useState<CityOption | null>(() =>
+    parseSavedCity(localStorage.getItem(SAVED_CITY_KEY)),
+  );
   const [status, setStatus] = useState<LoadStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
   const [forecast, setForecast] = useState<Forecast | null>(null);
@@ -96,6 +99,7 @@ function App() {
                     setCities([]);
                     setStatus("idle");
                     setForecastStatus("loading");
+                    localStorage.setItem(SAVED_CITY_KEY, JSON.stringify(city));
                   }}
                 >
                   {city.label}
