@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
 import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
-import { formatTemp, weatherInfo } from "./utils/weather";
+import { CurrentCard } from "./components/CurrentCard";
 
 type LoadStatus = "idle" | "loading" | "done" | "error";
 
@@ -58,8 +58,6 @@ function App() {
     };
   }, [selected]);
 
-  const info = forecast ? weatherInfo(forecast.current.weather_code) : null;
-
   return (
     <main>
       <h1>Погода</h1>
@@ -110,13 +108,7 @@ function App() {
       {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
       {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
       {forecastStatus === "done" && forecast && (
-        <section>
-          <p>
-            {info?.icon} {info?.text}
-          </p>
-          <p>{formatTemp(forecast.current.temperature_2m)}</p>
-          <p>Ветер: {forecast.current.wind_speed_10m} км/ч</p>
-        </section>
+        <CurrentCard forecast={forecast} />
       )}
     </main>
   );
