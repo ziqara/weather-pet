@@ -3,16 +3,16 @@ import type { CityOption } from "./utils/cities";
 import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
 import { formatTemp, weatherInfo } from "./utils/weather";
 
-type SearchStatus = "idle" | "loading" | "done" | "error";
+type LoadStatus = "idle" | "loading" | "done" | "error";
 
 function App() {
   const [query, setQuery] = useState<string>("");
   const [cities, setCities] = useState<CityOption[]>([]);
   const [selected, setSelected] = useState<CityOption | null>(null);
-  const [status, setStatus] = useState<SearchStatus>("idle");
+  const [status, setStatus] = useState<LoadStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
   const [forecast, setForecast] = useState<Forecast | null>(null);
-  const [forecastStatus, setForecastStatus] = useState<SearchStatus>("idle");
+  const [forecastStatus, setForecastStatus] = useState<LoadStatus>("idle");
 
   useEffect(() => {
     let ignore = false;
