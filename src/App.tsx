@@ -12,18 +12,29 @@ function App() {
   const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    let ignore = false;
     if (query.trim().length < 2) return;
     const id = setTimeout(() => {
       setStatus("loading");
       searchCity(query)
-        .then((data) => setCities(data))
-        .then(() => setStatus("done"))
+        .then((data) => {
+          if (ignore) return;
+          setCities(data);
+        })
+        .then(() => {
+          if (ignore) return;
+          setStatus("done");
+        })
         .catch(() => {
+          if (ignore) return;
           setStatus("error");
           setCities([]);
         });
     }, 400);
-    return () => clearTimeout(id);
+    return () => {
+      ignore = true;
+      clearTimeout(id);
+    };
   }, [query, attempt]);
 
   return (
