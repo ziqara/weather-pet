@@ -2,18 +2,40 @@ import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
 import { searchCity } from "./api/openMeteo";
 
+type SearchStatus = "idle" | "loading" | "done" | "error";
+
 function App() {
   const [query, setQuery] = useState<string>("");
   const [cities, setCities] = useState<CityOption[]>([]);
   const [selected, setSelected] = useState<CityOption | null>(null);
+  const [status, setStatus] = useState<SearchStatus>("idle");
+  const [attempt, setAttempt] = useState<number>(0);
 
   useEffect(() => {
+    let ignore = false;
     if (query.trim().length < 2) return;
     const id = setTimeout(() => {
-      searchCity(query).then((data) => setCities(data));
+      setStatus("loading");
+      searchCity(query)
+        .then((data) => {
+          if (ignore) return;
+          setCities(data);
+        })
+        .then(() => {
+          if (ignore) return;
+          setStatus("done");
+        })
+        .catch(() => {
+          if (ignore) return;
+          setStatus("error");
+          setCities([]);
+        });
     }, 400);
-    return () => clearTimeout(id);
-  }, [query]);
+    return () => {
+      ignore = true;
+      clearTimeout(id);
+    };
+  }, [query, attempt]);
 
   return (
     <main>
@@ -26,21 +48,38 @@ function App() {
       />
 
       {query.trim().length >= 2 && (
-        <ul>
-          {cities.map((city) => (
-            <li key={city.id}>
+        <>
+          {status === "loading" && <p>Ищем…</p>}
+          {status === "error" && (
+            <>
+              <p>Не удалось загрузить</p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelected(city);
-                  setCities([]);
-                }}
+                onClick={() => setAttempt((prev) => prev + 1)}
               >
-                {city.label}
+                Повторить
               </button>
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+          {status === "done" && cities.length === 0 && <p>Город не найден</p>}
+
+          <ul>
+            {cities.map((city) => (
+              <li key={city.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(city);
+                    setCities([]);
+                    setStatus("idle");
+                  }}
+                >
+                  {city.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {selected && <p>Выбран: {selected.label}</p>}
