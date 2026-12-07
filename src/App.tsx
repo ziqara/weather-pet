@@ -17,7 +17,9 @@ function App() {
   const [status, setStatus] = useState<LoadStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
   const [forecast, setForecast] = useState<Forecast | null>(null);
-  const [forecastStatus, setForecastStatus] = useState<LoadStatus>("idle");
+  const [forecastStatus, setForecastStatus] = useState<LoadStatus>(
+    selected ? "loading" : "idle",
+  );
 
   useEffect(() => {
     let ignore = false;
