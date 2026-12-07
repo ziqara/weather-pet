@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CityOption } from "./utils/cities";
-import { searchCity } from "./api/openMeteo";
+import { getForecast, searchCity, type Forecast } from "./api/openMeteo";
 import { formatTemp, weatherInfo } from "./utils/weather";
 
 type SearchStatus = "idle" | "loading" | "done" | "error";
@@ -11,6 +11,7 @@ function App() {
   const [selected, setSelected] = useState<CityOption | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [attempt, setAttempt] = useState<number>(0);
+  const [forecast, setForecast] = useState<Forecast | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -37,6 +38,18 @@ function App() {
       clearTimeout(id);
     };
   }, [query, attempt]);
+
+  useEffect(() => {
+    let ignore = false;
+    if (!selected) return;
+    getForecast(selected.lat, selected.lon).then((data) => {
+      if (ignore) return;
+      setForecast(data);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [selected]);
 
   return (
     <main>
