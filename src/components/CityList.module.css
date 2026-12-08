@@ -1,0 +1,41 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.item {
+  width: 100%;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  animation: itemIn 0.35s ease both;
+  transition:
+    background 0.3s ease,
+    border-radius 0.4s ease,
+    transform 0.2s ease;
+}
+
+.item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 0.9rem;
+  transform: translateX(4px);
+}
+
+@keyframes itemIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

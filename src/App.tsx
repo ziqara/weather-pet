@@ -8,6 +8,8 @@ import { parseSavedCity, SAVED_CITY_KEY } from "./utils/storage";
 import type { LoadStatus } from "./utils/status";
 import { SearchBox } from "./components/SearchBox";
 import { SelectedCity } from "./components/SelectedCity";
+import { AnimatedHeight } from "./components/AnimatedHeight";
+import "./index.css";
 
 function App() {
   const [selected, setSelected] = useState<CityOption | null>(() =>
@@ -50,18 +52,34 @@ function App() {
 
   return (
     <main>
-      <h1>Погода</h1>
-      <SearchBox onSelect={handleSelect} />
+      <div id="background" aria-hidden="true" />
+      <div className="bagde">
+        <div className="panel">
+          <AnimatedHeight>
+            <h1>Погода</h1>
+            <SearchBox onSelect={handleSelect} />
 
-      {selected && <SelectedCity selected={selected} onClear={handleDelete} />}
-      {forecastStatus === "loading" && <p>Загружаем прогноз…</p>}
-      {forecastStatus === "error" && <p>Не удалось загрузить прогноз</p>}
-      {forecastStatus === "done" && forecast && (
-        <>
-          <CurrentCard forecast={forecast} />
-          <DaysList days={toDays(forecast.daily)} />
-        </>
-      )}
+            {selected && (
+              <SelectedCity selected={selected} onClear={handleDelete} />
+            )}
+            {forecastStatus === "loading" && (
+              <p className="status">
+                <span className="spinner" />
+                Загружаем прогноз…
+              </p>
+            )}
+            {forecastStatus === "error" && (
+              <p className="status">Не удалось загрузить прогноз</p>
+            )}
+            {forecastStatus === "done" && forecast && (
+              <>
+                <CurrentCard forecast={forecast} />
+                <DaysList days={toDays(forecast.daily)} />
+              </>
+            )}
+          </AnimatedHeight>
+        </div>
+      </div>
     </main>
   );
 }

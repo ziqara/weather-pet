@@ -1,4 +1,5 @@
 import type { CityOption } from "../utils/cities";
+import styles from "./CityList.module.css";
 
 interface CityListProps {
   cities: CityOption[];
@@ -7,10 +8,15 @@ interface CityListProps {
 
 export function CityList({ cities, onSelect }: CityListProps) {
   return (
-    <ul>
-      {cities.map((city) => (
+    <ul className={styles.list}>
+      {cities.map((city, i) => (
         <li key={city.id}>
-          <button type="button" onClick={() => onSelect(city)}>
+          <button
+            className={styles.item}
+            style={{ animationDelay: `${i * 40}ms` }}
+            type="button"
+            onClick={() => onSelect(city)}
+          >
             {city.label}
           </button>
         </li>
