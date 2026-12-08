@@ -1,0 +1,134 @@
+.card {
+  /* плавный старт и мягкое торможение, без «пружины» */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --time: 0.7s;
+  position: relative;
+  height: 11rem;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 1.5rem;
+  cursor: default;
+  transition: border-color 0.6s ease;
+  animation: appear 0.5s ease both;
+}
+
+/* голубая подсветка — отдельный слой: градиенты не умеют плавно
+   перетекать друг в друга, а прозрачность (opacity) умеет */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(96, 165, 250, 0.35),
+    rgba(255, 255, 255, 0)
+  );
+  opacity: 0;
+  transition: opacity var(--time) ease;
+  pointer-events: none;
+}
+
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.label {
+  position: relative;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 1.9rem;
+  width: 7.5rem;
+  height: 7.5rem;
+  transition: transform var(--time) var(--ease);
+  will-change: transform;
+}
+
+.card:hover .icon {
+  transform: scale(0.85) translateX(-0.5rem);
+}
+
+/* температура в центре; при наведении уезжает вверх и растёт */
+.temp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  transform: translate(-10%, -40%);
+  transition: transform var(--time) var(--ease);
+  will-change: transform;
+}
+
+.card:hover .temp {
+  transform: translate(5%, -95%) scale(1.15);
+}
+
+/* описание спрятано за правым краем и выезжает при наведении */
+.details {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  text-align: right;
+  opacity: 0;
+  transform: translateX(120%);
+  transition:
+    transform var(--time) var(--ease),
+    opacity 0.5s ease 0.05s;
+  will-change: transform, opacity;
+}
+
+.card:hover .details {
+  opacity: 1;
+  transform: none;
+}
+
+.text {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.wind {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* на телефоне наведения нет — показываем всё сразу */
+@media (hover: none) {
+  .temp {
+    transform: translate(5%, -95%) scale(1.15);
+  }
+  .details {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,12 @@
+.outer {
+  /* обрезаем то, что ещё не влезло, но оставляем запас для теней и наведения */
+  overflow: clip;
+  overflow-clip-margin: 0.75rem;
+  transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
